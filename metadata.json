@@ -1,0 +1,8 @@
+{
+  "name": "Remix Obsidian Portfolio \u0026 Arcade",
+  "description": "A minimalist dark-mode developer portfolio featuring an interactive tech stack explorer, live visitor counter and guestbook, featured engineering projects, and a retro arcade playground.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
