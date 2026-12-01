@@ -1,19 +1,18 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Calendar,
   Check,
   Clock,
+  Copy,
   Download,
   Mail,
   Send,
   X,
 } from 'lucide-react';
-import { PROFILE_INFO } from '../data/portfolioData';
+import { BOOKING_TIME_ZONE, PROFILE_INFO } from '../data/portfolioData';
 
 interface BookCallModalProps {
-  isOpen: boolean;
   onClose: () => void;
-  onBooked?: (summary: string) => void;
 }
 
 const TOPICS = [
@@ -24,12 +23,15 @@ const TOPICS = [
 ];
 
 const TIME_SLOTS = [
-  { id: '11:00', label: '11:00 IST', hour: 11, minute: 0 },
-  { id: '14:30', label: '14:30 IST', hour: 14, minute: 30 },
-  { id: '17:30', label: '17:30 IST', hour: 17, minute: 30 },
-  { id: '20:00', label: '20:00 IST', hour: 20, minute: 0 },
-  { id: '21:30', label: '21:30 IST', hour: 21, minute: 30 },
-];
+  { hour: 11, minute: 0 },
+  { hour: 14, minute: 30 },
+  { hour: 17, minute: 30 },
+  { hour: 20, minute: 0 },
+  { hour: 21, minute: 30 },
+].map((slot) => {
+  const id = `${pad2(slot.hour)}:${pad2(slot.minute)}`;
+  return { ...slot, id, label: `${id} ${BOOKING_TIME_ZONE.label}` };
+});
 
 interface DayOption {
   iso: string;
@@ -40,27 +42,26 @@ interface DayOption {
   day: number;
 }
 
+const BOOKING_OFFSET_MS = BOOKING_TIME_ZONE.utcOffsetMinutes * 60_000;
+
 function getUpcomingDays(): DayOption[] {
   const days: DayOption[] = [];
-  const cursor = new Date();
-  cursor.setDate(cursor.getDate() + 1);
+  const cursor = new Date(Date.now() + BOOKING_OFFSET_MS);
+  cursor.setUTCHours(0, 0, 0, 0);
+  cursor.setUTCDate(cursor.getUTCDate() + 1);
 
   while (days.length < 5) {
-    const dow = cursor.getDay();
-    if (dow !== 0) {
+    if (cursor.getUTCDay() !== 0) {
       days.push({
         iso: cursor.toISOString().slice(0, 10),
-        dayName: cursor.toLocaleDateString('en-US', { weekday: 'short' }),
-        dateLabel: cursor.toLocaleDateString('en-US', {
-          month: 'short',
-          day: 'numeric',
-        }),
-        year: cursor.getFullYear(),
-        month: cursor.getMonth() + 1,
-        day: cursor.getDate(),
+        dayName: cursor.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }),
+        dateLabel: cursor.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
+        year: cursor.getUTCFullYear(),
+        month: cursor.getUTCMonth() + 1,
+        day: cursor.getUTCDate(),
       });
     }
-    cursor.setDate(cursor.getDate() + 1);
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
   }
   return days;
 }
@@ -69,12 +70,12 @@ function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-export const BookCallModal: React.FC<BookCallModalProps> = ({
-  isOpen,
-  onClose,
-  onBooked,
-}) => {
-  const upcomingDays = useMemo(() => getUpcomingDays(), []);
+function escapeCalendarText(value: string) {
+  return value.replaceAll('\\', '\\\\').replace(/\r?\n/g, '\\n').replaceAll(',', '\\,').replaceAll(';', '\\;');
+}
+
+export const BookCallModal: React.FC<BookCallModalProps> = ({ onClose }) => {
+  const [upcomingDays] = useState(getUpcomingDays);
 
   const [selectedTopic, setSelectedTopic] = useState(TOPICS[1].id);
   const [selectedDayIso, setSelectedDayIso] = useState(
@@ -84,18 +85,16 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
-  const [isConfirmed, setIsConfirmed] = useState(false);
+  const [isPrepared, setIsPrepared] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('');
 
   useEffect(() => {
-    if (!isOpen) return;
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  }, [onClose]);
 
   const activeTopic =
     TOPICS.find((t) => t.id === selectedTopic) ?? TOPICS[0];
@@ -104,18 +103,14 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
   const activeSlot =
     TIME_SLOTS.find((s) => s.id === selectedSlotId) ?? TIME_SLOTS[0];
 
-  const handleConfirm = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !email.trim()) return;
-    setIsConfirmed(true);
-    onBooked?.(
-      `Call scheduled for ${activeDay.dateLabel} at ${activeSlot.label}`
-    );
+  const prepareRequest = (event: React.FormEvent) => {
+    event.preventDefault();
+    setCopyStatus('');
+    setIsPrepared(true);
   };
 
   const handleDownloadIcs = () => {
     const durationMin = parseInt(activeTopic.duration, 10) || 30;
-    // Convert IST (UTC+05:30) to UTC for clean universal .ics
     const utcDate = new Date(
       Date.UTC(
         activeDay.year,
@@ -124,7 +119,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
         activeSlot.hour,
         activeSlot.minute
       ) -
-        330 * 60 * 1000
+        BOOKING_OFFSET_MS
     );
     const utcEnd = new Date(utcDate.getTime() + durationMin * 60 * 1000);
 
@@ -136,18 +131,18 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
     const icsContent = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Ayush Kashyap//Portfolio Call//EN',
+      'PRODID:-//Developer Portfolio//Call Request//EN',
       'BEGIN:VEVENT',
-      `UID:call-${Date.now()}@ayushkashyap.dev`,
+      `UID:call-${Date.now()}@${PROFILE_INFO.email.split('@')[1]}`,
       `DTSTAMP:${fmtUtc(new Date())}`,
       `DTSTART:${fmtUtc(utcDate)}`,
       `DTEND:${fmtUtc(utcEnd)}`,
-      `SUMMARY:${activeTopic.label} — Ayush Kashyap & ${name.trim()}`,
-      `DESCRIPTION:Topic: ${activeTopic.label}\\nGuest: ${name.trim()} (${email.trim()})\\nNotes: ${notes.trim() || 'N/A'}`,
-      `ORGANIZER;CN=Ayush Kashyap:mailto:${PROFILE_INFO.email}`,
+      `SUMMARY:${escapeCalendarText('Proposed call: ' + activeTopic.label + ' with ' + PROFILE_INFO.name)}`,
+      `DESCRIPTION:${escapeCalendarText(requestBody)}`,
+      'STATUS:TENTATIVE',
       'END:VEVENT',
       'END:VCALENDAR',
-    ].join('\r\n');
+    ].join('\r\n') + '\r\n';
 
     const blob = new Blob([icsContent], {
       type: 'text/calendar;charset=utf-8',
@@ -155,22 +150,31 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ayush-call-${activeDay.iso}.ics`;
+    a.download = `call-request-${activeDay.iso}.ics`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const mailtoHref = `mailto:${PROFILE_INFO.email}?subject=${encodeURIComponent(
-    `[Call Request] ${activeTopic.label} — ${activeDay.dateLabel} at ${activeSlot.label}`
-  )}&body=${encodeURIComponent(
-    `Hi Ayush,\n\nI'd like to book a ${activeTopic.duration} ${activeTopic.label} call.\n\nPreferred Slot: ${activeDay.dayName}, ${activeDay.dateLabel} at ${activeSlot.label}\nName: ${name.trim()}\nEmail: ${email.trim()}\n\nNotes:\n${notes.trim() || 'Looking forward to connecting!'}`
-  )}`;
+  const subject = `[Call request] ${activeTopic.label} — ${activeDay.iso} at ${activeSlot.label}`;
+  const requestBody = [
+    `Hi ${PROFILE_INFO.name},`,
+    `I’d like to request a ${activeTopic.duration} ${activeTopic.label} call.`,
+    `Preferred time: ${activeDay.dayName}, ${activeDay.iso} at ${activeSlot.label} (${BOOKING_TIME_ZONE.name})`,
+    `Name: ${name.trim()}\nReply to: ${email.trim()}`,
+    notes.trim() && `Notes:\n${notes.trim()}`,
+  ].filter(Boolean).join('\n\n');
+  const mailtoHref = `mailto:${PROFILE_INFO.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(requestBody)}`;
+  const copyText = `To: ${PROFILE_INFO.email}\nSubject: ${subject}\n\n${requestBody}`;
 
-  const handleResetAndClose = () => {
-    setIsConfirmed(false);
-    onClose();
+  const copyRequest = async () => {
+    try {
+      await navigator.clipboard.writeText(copyText);
+      setCopyStatus('Email request copied.');
+    } catch {
+      setCopyStatus('Select and copy the request text below.');
+    }
   };
 
   return (
@@ -179,10 +183,10 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Book a Call"
-      onClick={handleResetAndClose}
+      onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-xl bg-[#2A2A2F] border border-[#3A3A42] shadow-[0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden"
+        className="w-full max-w-md rounded-xl bg-[#2A2A2F] border border-[#3A3A42] shadow-[0_24px_80px_rgba(0,0,0,0.65)] max-h-[90dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#3A3A42] bg-[#222226]/70">
@@ -194,7 +198,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
           </div>
           <button
             type="button"
-            onClick={handleResetAndClose}
+            onClick={onClose}
             aria-label="Close booking dialog"
             className="w-7 h-7 rounded-lg hover:bg-[#3A3A42] text-[#8C8C96] hover:text-[#F4F4F6] flex items-center justify-center transition-colors cursor-pointer"
           >
@@ -202,7 +206,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
           </button>
         </div>
 
-        {isConfirmed ? (
+        {isPrepared ? (
           <div className="p-5 space-y-4">
             <div className="flex items-start gap-3 p-3.5 rounded-lg bg-[#222226] border border-[#3A3A42]">
               <span className="w-6 h-6 rounded-full bg-[rgba(var(--accent-rgb),0.16)] text-[var(--accent)] flex items-center justify-center shrink-0 mt-0.5">
@@ -210,7 +214,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
               </span>
               <div className="space-y-1">
                 <div className="text-[14px] font-medium text-[#F4F4F6]">
-                  Slot reserved locally
+                  Call request ready
                 </div>
                 <p className="font-mono text-[12px] text-[#B4B4BE]">
                   {activeTopic.label} ({activeTopic.duration}) ·{' '}
@@ -220,7 +224,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
             </div>
 
             <p className="text-[13px] leading-relaxed text-[#B4B4BE]">
-              Send the email confirmation so it hits my inbox directly, or save the calendar invite below.
+              Open the draft in your email app and send it. The proposed time is confirmed by reply.
             </p>
 
             <div className="flex flex-col gap-2">
@@ -229,8 +233,28 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[#F4F4F6] hover:bg-white text-[#1A1A1E] text-[13px] font-medium transition-colors"
               >
                 <Mail className="w-3.5 h-3.5" />
-                <span>Send Invite via Email</span>
+                <span>Open email draft</span>
               </a>
+
+              <button
+                type="button"
+                onClick={copyRequest}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[#222226] hover:bg-[#323238] border border-[#3A3A42] text-[13px] font-medium transition-colors cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                Copy email request
+              </button>
+              {copyStatus && <p role="status" className="text-[12px] text-[#B4B4BE]">{copyStatus}</p>}
+              <details open={copyStatus.startsWith("Select") || undefined} className="text-[12px] text-[#B4B4BE]">
+                <summary className="cursor-pointer">View request text</summary>
+                <textarea
+                  readOnly
+                  aria-label="Email request text"
+                  value={copyText}
+                  rows={5}
+                  className="mt-2 w-full rounded-md bg-[#222226] border border-[#3A3A42] p-2 text-[#F4F4F6]"
+                />
+              </details>
 
               <button
                 type="button"
@@ -238,20 +262,21 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[#222226] hover:bg-[#323238] border border-[#3A3A42] text-[#F4F4F6] text-[13px] font-medium transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5 text-[var(--accent)]" />
-                <span>Download .ics Calendar File</span>
+                <span>Save proposed time (.ics)</span>
               </button>
             </div>
 
             <button
               type="button"
-              onClick={() => setIsConfirmed(false)}
+              onClick={() => setIsPrepared(false)}
               className="w-full text-center font-mono text-[11.5px] text-[#8C8C96] hover:text-[#F4F4F6] transition-colors cursor-pointer pt-1"
             >
               Change time or details
             </button>
           </div>
         ) : (
-          <form onSubmit={handleConfirm} className="p-5 space-y-4">
+          <form onSubmit={prepareRequest} className="p-5 space-y-4">
+            <p className="text-[13px] text-[#B4B4BE]">Choose a preferred time and prepare a request to send by email.</p>
             {/* Topic */}
             <div>
               <label className="block font-mono text-[11px] uppercase tracking-wider text-[#8C8C96] mb-2">
@@ -318,11 +343,11 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="font-mono text-[11px] uppercase tracking-wider text-[#8C8C96]">
-                  Time (IST)
+                  Time ({BOOKING_TIME_ZONE.label})
                 </label>
                 <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#8C8C96]">
                   <Clock className="w-3 h-3" />
-                  Asia/Kolkata
+                  {BOOKING_TIME_ZONE.name}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -353,6 +378,8 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                aria-label="Your name"
+                pattern={String.raw`.*\S.*`}
                 placeholder="Your name"
                 className="w-full px-3 py-2 rounded-lg bg-[#222226] border border-[#3A3A42] focus:border-[var(--accent)] text-[13px] text-[#F4F4F6] placeholder:text-[#8C8C96] focus:outline-none"
               />
@@ -361,6 +388,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-label="Your email"
                 placeholder="you@domain.com"
                 className="w-full px-3 py-2 rounded-lg bg-[#222226] border border-[#3A3A42] focus:border-[var(--accent)] text-[13px] text-[#F4F4F6] placeholder:text-[#8C8C96] focus:outline-none"
               />
@@ -379,7 +407,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[#F4F4F6] hover:bg-white text-[#1A1A1E] text-[13px] font-medium transition-colors cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>Confirm Time Slot</span>
+              <span>Prepare email request</span>
             </button>
           </form>
         )}

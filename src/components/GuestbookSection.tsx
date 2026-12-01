@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ChevronRight,
   Eraser,
@@ -320,14 +321,16 @@ export const GuestbookSection: React.FC<GuestbookSectionProps> = ({
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsAllModalOpen(true)}
-          className="inline-flex items-center gap-1 font-mono text-[12px] text-[#8C8C96] hover:text-[#F4F4F6] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded"
-        >
-          <span>View all</span>
-          <ChevronRight className="w-3.5 h-3.5" />
-        </button>
+        {entries.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setIsAllModalOpen(true)}
+            className="inline-flex items-center gap-1 font-mono text-[12px] text-[#8C8C96] hover:text-[#F4F4F6] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded"
+          >
+            <span>View all</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        )}
       </div>
 
       {/* Narrow 2-column grid (3 recent signatures + 1 interactive Sign card) */}
@@ -350,14 +353,14 @@ export const GuestbookSection: React.FC<GuestbookSectionProps> = ({
               Leave a note
             </div>
             <div className="text-[13px] text-[#8C8C96] mt-0.5">
-              Sign it in your own hand
+              {entries.length ? 'Sign it in your own hand' : 'Be the first to sign'}
             </div>
           </div>
         </button>
       </div>
 
       {/* Sign the Guestbook Modal */}
-      {isSignModalOpen && (
+      {isSignModalOpen && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
           role="dialog"
@@ -366,7 +369,7 @@ export const GuestbookSection: React.FC<GuestbookSectionProps> = ({
           onClick={() => setIsSignModalOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-xl bg-[#2A2A2F] border border-[#3A3A42] shadow-2xl p-6"
+            className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-xl bg-[#2A2A2F] border border-[#3A3A42] shadow-2xl p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#3A3A42]">
@@ -489,7 +492,7 @@ export const GuestbookSection: React.FC<GuestbookSectionProps> = ({
                     setNoteInput(e.target.value);
                     setFormError(null);
                   }}
-                  placeholder="Clean work! Loved the 8086 emulator."
+                  placeholder="Write a message"
                   className="w-full px-3.5 py-2.5 rounded-lg bg-[#222226] border border-[#3A3A42] focus:border-[#5C5C68] text-[13.5px] text-[#F4F4F6] placeholder:text-[#8C8C96] focus:outline-none"
                 />
               </div>
@@ -510,7 +513,7 @@ export const GuestbookSection: React.FC<GuestbookSectionProps> = ({
                     setNameInput(e.target.value);
                     setFormError(null);
                   }}
-                  placeholder="Alex Mercer"
+                  placeholder="Your name"
                   className="w-full px-3.5 py-2.5 rounded-lg bg-[#222226] border border-[#3A3A42] focus:border-[#5C5C68] text-[13.5px] text-[#F4F4F6] placeholder:text-[#8C8C96] focus:outline-none"
                 />
               </div>
@@ -539,11 +542,12 @@ export const GuestbookSection: React.FC<GuestbookSectionProps> = ({
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {/* Read All Signatures Modal */}
-      {isAllModalOpen && (
+      {isAllModalOpen && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
           role="dialog"
@@ -597,7 +601,8 @@ export const GuestbookSection: React.FC<GuestbookSectionProps> = ({
               ))}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </section>
   );

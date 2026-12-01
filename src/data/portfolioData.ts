@@ -1,7 +1,6 @@
-import {
+import type {
   ProjectItem,
   TechStackItem,
-  GuestbookEntry,
   EssayItem,
 } from '../types/portfolio';
 
@@ -16,10 +15,16 @@ export const PROFILE_INFO = {
   resumeUrl: '/assets/aistudio/Resume_bf013380.pdf',
   socials: {
     github: 'https://github.com/Flame7-7',
-    linkedin: 'https://linkedin.com/in/ayushkashyap',
-    twitter: 'https://x.com/ayushkashyap',
-    leetcode: 'https://leetcode.com/ayushkashyap',
+    linkedin: 'https://www.linkedin.com/in/ayush-kashyap-b539791a9/',
+    twitter: 'https://x.com/Maomao7_7',
+    leetcode: 'https://leetcode.com/u/Flame77',
   },
+};
+
+export const BOOKING_TIME_ZONE = {
+  name: 'Asia/Kolkata',
+  label: 'IST',
+  utcOffsetMinutes: 330,
 };
 
 export const SKILLS_SUMMARY: { label: string; items: string[] }[] = [
@@ -231,124 +236,6 @@ export const TECH_STACK: TechStackItem[] = [
     category: 'frontend',
     categoryLabel: 'Frameworks',
     detail: 'Monitoring dashboards, WebSocket feeds & tactile UIs',
-  },
-];
-
-export const SEED_GUESTBOOK_ENTRIES: GuestbookEntry[] = [
-  {
-    id: 'gb-seed-1',
-    name: 'Rohan Sharma',
-    message: 'LogSage AI clustering + Claude diagnosis caught our prod spike fast.',
-    quoteColor: '#10B981',
-    viewBoxWidth: 220,
-    viewBoxHeight: 80,
-    createdAt: '2026-11-10',
-    strokes: [
-      {
-        d: 'M 14 54 C 24 18, 42 14, 34 52 C 30 62, 46 32, 62 34 C 72 35, 64 56, 78 52 C 92 48, 108 26, 128 38 C 142 46, 158 34, 184 36',
-        color: '#F4F4F6',
-        width: 2.6,
-      },
-      {
-        d: 'M 12 64 Q 92 56 178 60',
-        color: '#F4F4F6',
-        width: 1.8,
-      },
-    ],
-  },
-  {
-    id: 'gb-seed-2',
-    name: 'Ananya Verma',
-    message: 'Cleanest dark minimalist developer portfolio and that shy cat.',
-    quoteColor: '#60A5FA',
-    viewBoxWidth: 220,
-    viewBoxHeight: 80,
-    createdAt: '2026-11-08',
-    strokes: [
-      {
-        d: 'M 18 56 L 34 18 L 46 56 M 24 42 L 42 42',
-        color: '#F4F4F6',
-        width: 2.5,
-      },
-      {
-        d: 'M 56 46 C 64 32, 74 34, 78 48 C 82 56, 94 30, 106 42 C 116 52, 134 32, 154 44 C 166 50, 180 40, 194 42',
-        color: '#F4F4F6',
-        width: 2.4,
-      },
-    ],
-  },
-  {
-    id: 'gb-seed-3',
-    name: 'Daniel Park',
-    message: '8086 WebEmu brings assembly debugging right into the browser.',
-    quoteColor: '#F59E0B',
-    viewBoxWidth: 220,
-    viewBoxHeight: 80,
-    createdAt: '2026-11-04',
-    strokes: [
-      {
-        d: 'M 18 22 L 18 58 M 18 22 C 54 16, 62 56, 18 58',
-        color: '#F4F4F6',
-        width: 2.6,
-      },
-      {
-        d: 'M 74 44 C 86 24, 106 58, 118 36 C 128 20, 148 52, 166 34 C 176 24, 188 38, 198 32',
-        color: '#F4F4F6',
-        width: 2.2,
-      },
-      {
-        d: 'M 190 18 L 194 24 L 200 20',
-        color: '#F59E0B',
-        width: 2.2,
-      },
-    ],
-  },
-  {
-    id: 'gb-seed-4',
-    name: 'Meera Nair',
-    message: 'MeowCall cross-server relay works smoothly across our community.',
-    quoteColor: '#FB7185',
-    viewBoxWidth: 220,
-    viewBoxHeight: 80,
-    createdAt: '2026-10-29',
-    strokes: [
-      {
-        d: 'M 16 56 L 26 22 L 42 46 L 58 20 L 66 56',
-        color: '#F4F4F6',
-        width: 2.6,
-      },
-      {
-        d: 'M 80 48 Q 98 28 112 46 T 146 42 T 184 38',
-        color: '#F4F4F6',
-        width: 2.3,
-      },
-      {
-        d: 'M 150 20 C 154 14, 164 16, 162 24 C 160 30, 152 28, 150 20 Z',
-        color: '#F4F4F6',
-        width: 1.8,
-      },
-    ],
-  },
-  {
-    id: 'gb-seed-5',
-    name: 'Siddharth Rao',
-    message: 'Pressing Play on Spider-Verse chords while browsing is peak vibe.',
-    quoteColor: '#A78BFA',
-    viewBoxWidth: 220,
-    viewBoxHeight: 80,
-    createdAt: '2026-10-22',
-    strokes: [
-      {
-        d: 'M 44 22 C 18 18, 16 40, 38 42 C 58 44, 52 64, 22 60',
-        color: '#F4F4F6',
-        width: 2.6,
-      },
-      {
-        d: 'M 68 46 C 78 30, 90 54, 104 38 C 118 22, 128 54, 146 38 C 162 24, 178 48, 198 34',
-        color: '#F4F4F6',
-        width: 2.2,
-      },
-    ],
   },
 ];
 

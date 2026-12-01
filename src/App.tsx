@@ -22,7 +22,6 @@ import {
   ESSAYS,
   PROFILE_INFO,
   PROJECTS,
-  SEED_GUESTBOOK_ENTRIES,
 } from './data/portfolioData';
 import {
   AccentTheme,
@@ -49,16 +48,14 @@ export default function App() {
     () => {
       try {
         const raw = localStorage.getItem(GUESTBOOK_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed;
-          }
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) {
+          return parsed.filter((entry) => typeof entry?.id === 'string' && !entry.id.startsWith('gb-seed-'));
         }
       } catch {
-        // fallback to seeded entries
+        // Storage can be blocked or contain invalid data.
       }
-      return SEED_GUESTBOOK_ENTRIES;
+      return [];
     }
   );
 
@@ -227,11 +224,7 @@ export default function App() {
         onClose={() => setSelectedProject(null)}
       />
 
-      <BookCallModal
-        isOpen={isBookCallOpen}
-        onClose={() => setIsBookCallOpen(false)}
-        onBooked={(summary) => showToast(summary)}
-      />
+      {isBookCallOpen && <BookCallModal onClose={() => setIsBookCallOpen(false)} />}
 
       <CommandPalette
         isOpen={isPaletteOpen}
