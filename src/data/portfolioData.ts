@@ -21,6 +21,8 @@ export const PROFILE_INFO = {
   },
 };
 
+export const GOOGLE_CALENDAR_BOOKING_URL = 'https://calendar.app.google/qU9fM1FGnYinG3YM6';
+
 export const BOOKING_TIME_ZONE = {
   name: 'Asia/Kolkata',
   label: 'IST',

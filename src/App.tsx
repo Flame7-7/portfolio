@@ -20,6 +20,7 @@ import { BookCallModal } from './components/BookCallModal';
 import { ReadingProgressBar } from './components/ReadingProgressBar';
 import {
   ESSAYS,
+  GOOGLE_CALENDAR_BOOKING_URL,
   PROFILE_INFO,
   PROJECTS,
 } from './data/portfolioData';
@@ -127,6 +128,14 @@ export default function App() {
     }
   }, []);
 
+  const handleBookCall = useCallback(() => {
+    if (GOOGLE_CALENDAR_BOOKING_URL) {
+      window.open(GOOGLE_CALENDAR_BOOKING_URL, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    setIsBookCallOpen(true);
+  }, []);
+
   const handleCopyEmail = useCallback(() => {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(PROFILE_INFO.email).catch(() => {});
@@ -189,7 +198,7 @@ export default function App() {
           <HeroCard
             onCopyEmail={handleCopyEmail}
             onContactClick={() => scrollToSection('contact')}
-            onBookCall={() => setIsBookCallOpen(true)}
+            onBookCall={handleBookCall}
           />
 
         <NowPlayingCard />
@@ -214,7 +223,7 @@ export default function App() {
 
         <FooterCtaCard
           onCopyEmail={handleCopyEmail}
-          onBookCall={() => setIsBookCallOpen(true)}
+          onBookCall={handleBookCall}
         />
       </main>
       </div>
@@ -231,7 +240,7 @@ export default function App() {
         onClose={() => setIsPaletteOpen(false)}
         onNavigate={scrollToSection}
         onCopyEmail={handleCopyEmail}
-        onBookCall={() => setIsBookCallOpen(true)}
+        onBookCall={handleBookCall}
         accentTheme={accentTheme}
         onChangeAccent={handleChangeAccent}
         onSelectProjectById={handleSelectProjectById}

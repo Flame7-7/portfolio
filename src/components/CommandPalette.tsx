@@ -379,7 +379,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       case 'call':
         onClose();
         onBookCall();
-        response = 'Opening booking modal...';
+        response = 'Opening call booking…';
         break;
       case 'cat':
         onSpawnCat();
