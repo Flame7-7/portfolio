@@ -136,6 +136,17 @@
   65% { transform: translateY(0) translateX(5px); }
 }
 
+@keyframes friendlyCatHop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  20%, 78% { transform: translateY(1px) scale(1.11, 0.87); }
+  49% { transform: translateY(-24px) scale(0.94, 1.08); }
+}
+
+@keyframes friendlyCatStretch {
+  0%, 100% { transform: scale(1); }
+  36%, 70% { transform: scale(1.22, 0.76); }
+}
+
 @keyframes catBallBounce {
   0%, 100% { transform: translate(0, 0) rotate(0deg); }
   40% { transform: translate(6px, -6px) rotate(120deg); }

@@ -153,17 +153,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         },
       },
       {
-        id: 'open-resume',
-        group: 'Quick Actions',
-        label: 'Open Resume PDF',
-        hint: 'Resume.pdf',
-        icon: <ArrowUpRight className="w-4 h-4 text-[var(--accent)]" />,
-        run: () => {
-          window.open(PROFILE_INFO.resumeUrl, '_blank', 'noopener,noreferrer');
-          onClose();
-        },
-      },
-      {
         id: 'send-email',
         group: 'Quick Actions',
         label: 'Compose Email',
@@ -292,17 +281,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         icon: <ArrowUpRight className="w-4 h-4" />,
         run: () => {
           window.open(PROFILE_INFO.socials.twitter, '_blank', 'noopener,noreferrer');
-          onClose();
-        },
-      },
-      {
-        id: 'social-leetcode',
-        group: 'Social Profiles',
-        label: 'Open LeetCode Profile',
-        hint: 'leetcode.com',
-        icon: <ArrowUpRight className="w-4 h-4" />,
-        run: () => {
-          window.open(PROFILE_INFO.socials.leetcode, '_blank', 'noopener,noreferrer');
           onClose();
         },
       },

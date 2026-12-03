@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
-type CuteGesture = 'idle' | 'walking' | 'purr' | 'wave' | 'belly' | 'chirp';
+type PetGesture = 'purr' | 'wave' | 'belly' | 'chirp';
+type CuteGesture = 'idle' | 'walking' | 'hop' | 'stretch' | 'nap' | PetGesture;
 
 interface Position {
   x: number;
@@ -12,21 +13,32 @@ const CAT_H = 60;
 const EDGE_PAD = 24;
 const HEADER_SAFE_TOP = 84;
 
-const GESTURE_ORDER: Exclude<CuteGesture, 'idle' | 'walking'>[] = [
+const GESTURE_ORDER: PetGesture[] = [
   'purr',
   'wave',
   'belly',
   'chirp',
 ];
 
-const GESTURE_LABELS: Record<
-  Exclude<CuteGesture, 'idle' | 'walking'>,
-  string[]
-> = {
+const GESTURE_LABELS: Record<PetGesture, string[]> = {
   purr: ['purrr ♥', 'so cozy~', 'happy kitty!'],
   wave: ['hi fren! *wave*', 'hewwo!', 'high five!'],
   belly: ['*belly rub!*', 'comfy roll~', 'toe beans!'],
   chirp: ['mrrp~ ♪', 'meow! ♥', '*happy chirp*'],
+};
+
+const PATROL_ORDER = ['walking', 'hop', 'walking', 'stretch', 'walking', 'nap'] as const;
+const PATROL_POSES = {
+  hop: { duration: 720, text: null },
+  stretch: { duration: 1450, text: null },
+  nap: { duration: 2250, text: 'zzz…' },
+} as const;
+
+const POSE_ANIMATIONS: Partial<Record<CuteGesture, string>> = {
+  purr: 'animate-[catPurr_0.2s_ease-in-out_infinite]',
+  walking: 'animate-[catPounce_0.42s_ease-in-out_infinite]',
+  hop: 'animate-[friendlyCatHop_0.72s_ease-in-out]',
+  stretch: 'animate-[friendlyCatStretch_1.45s_ease-in-out]',
 };
 
 function clampFriendlyPos(x: number, y: number): Position {
@@ -47,7 +59,22 @@ function getInitialPosition(): Position {
   return clampFriendlyPos(32, window.innerHeight - CAT_H - 28);
 }
 
-function playSoftChirp(gesture: Exclude<CuteGesture, 'idle' | 'walking'>) {
+function getPatrolPosition(index: number): Position {
+  const viewportWidth = window.innerWidth;
+  const bottom = window.innerHeight - CAT_H - EDGE_PAD;
+  const left = EDGE_PAD;
+  const center = (viewportWidth - CAT_W) / 2;
+  const right = viewportWidth - CAT_W - EDGE_PAD;
+  const perch = bottom * 0.55;
+  const route = viewportWidth >= 900
+    ? [[center, bottom], [right, bottom], [right, perch], [right, bottom],
+       [center, bottom], [left, bottom], [left, perch], [left, bottom]]
+    : [[center, bottom], [right, bottom], [center, bottom], [left, bottom]];
+  const [x, y] = route[index % route.length];
+  return clampFriendlyPos(x, y);
+}
+
+function playSoftChirp(gesture: PetGesture) {
   try {
     const AudioCtx =
       window.AudioContext ||
@@ -95,68 +122,75 @@ export const FriendlyCat: React.FC = () => {
   const [facingLeft, setFacingLeft] = useState(false);
   const [gesture, setGesture] = useState<CuteGesture>('idle');
   const [isHovered, setIsHovered] = useState(false);
+  const [isKeyboardFocused, setIsKeyboardFocused] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
   const [petCount, setPetCount] = useState(0);
   const [bubbleText, setBubbleText] = useState<string | null>(null);
-  const [heartBurstKey, setHeartBurstKey] = useState(0);
 
   const posRef = useRef(pos);
   posRef.current = pos;
-  const gestureRef = useRef(gesture);
-  gestureRef.current = gesture;
-  const hoveredRef = useRef(isHovered);
-  hoveredRef.current = isHovered;
+  const gestureRef = useRef<CuteGesture>('idle');
+  const positioner = useRef<HTMLDivElement>(null);
+  const petIndex = useRef(0);
+  const patrolIndex = useRef(0);
+  const routeIndex = useRef(0);
+  const gestureTimer = useRef(0);
 
-  const gestureIdxRef = useRef(0);
-  const recoverTimerRef = useRef<number | null>(null);
-  const walkStopTimerRef = useRef<number | null>(null);
-  const bubbleTimerRef = useRef<number | null>(null);
+  const showGesture = useCallback((next: CuteGesture, duration: number, text: string | null = null) => {
+    window.clearTimeout(gestureTimer.current);
+    gestureRef.current = next;
+    setGesture(next);
+    setBubbleText(text);
+    gestureTimer.current = window.setTimeout(() => {
+      gestureRef.current = 'idle';
+      setGesture('idle');
+      setBubbleText(null);
+    }, duration);
+  }, []);
 
-  // Gentle wandering stroll around the lower/side area so it feels alive & easy to pet
+  const pauseWalk = () => {
+    if (gestureRef.current !== 'walking' || !positioner.current) return;
+    const { left, top } = positioner.current.getBoundingClientRect();
+    setPos(clampFriendlyPos(left, top));
+    showGesture('idle', 0);
+  };
+
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-    if (prefersReducedMotion) return;
+    if (isHovered || isKeyboardFocused) return;
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let patrolTimer: number;
+    const patrol = () => {
+      patrolTimer = window.setTimeout(patrol, 2750);
+      if (motionPreference.matches || document.hidden || gestureRef.current !== 'idle') return;
 
-    const strollInterval = window.setInterval(() => {
-      // Pause wandering while user is hovering or petting it
-      if (
-        hoveredRef.current ||
-        (gestureRef.current !== 'idle' && gestureRef.current !== 'walking')
-      ) {
+      const action = PATROL_ORDER[patrolIndex.current++ % PATROL_ORDER.length];
+      if (action !== 'walking') {
+        const { duration, text } = PATROL_POSES[action];
+        showGesture(action, duration, text);
         return;
       }
 
-      const curr = posRef.current;
-      const stepX = (Math.random() - 0.45) * 140;
-      const stepY = (Math.random() - 0.5) * 75;
-      const minY = Math.max(HEADER_SAFE_TOP, window.innerHeight * 0.52);
-      const rawNextY = Math.max(minY, curr.y + stepY);
-      const next = clampFriendlyPos(curr.x + stepX, rawNextY);
-
-      if (Math.hypot(next.x - curr.x, next.y - curr.y) < 12) return;
-
-      setFacingLeft(next.x < curr.x);
+      const next = getPatrolPosition(routeIndex.current++);
+      const current = posRef.current;
+      if (next.x !== current.x) setFacingLeft(next.x < current.x);
       setPos(next);
-      setGesture('walking');
+      showGesture('walking', 1750);
+    };
+    patrolTimer = window.setTimeout(patrol, 1250);
+    return () => window.clearTimeout(patrolTimer);
+  }, [isHovered, isKeyboardFocused, showGesture]);
 
-      if (walkStopTimerRef.current) window.clearTimeout(walkStopTimerRef.current);
-      walkStopTimerRef.current = window.setTimeout(() => {
-        setGesture((prev) => (prev === 'walking' ? 'idle' : prev));
-      }, 1500);
-    }, 3600);
-
-    return () => window.clearInterval(strollInterval);
-  }, []);
-
-  // Natural blinking
   useEffect(() => {
+    let blinkTimer: number;
     const blinkInterval = window.setInterval(() => {
+      if (document.hidden || gestureRef.current === 'nap') return;
       setIsBlinking(true);
-      window.setTimeout(() => setIsBlinking(false), 160);
+      blinkTimer = window.setTimeout(() => setIsBlinking(false), 160);
     }, 3400);
-    return () => window.clearInterval(blinkInterval);
+    return () => {
+      window.clearInterval(blinkInterval);
+      window.clearTimeout(blinkTimer);
+    };
   }, []);
 
   // Keep inside viewport on resize
@@ -168,65 +202,43 @@ export const FriendlyCat: React.FC = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (recoverTimerRef.current) window.clearTimeout(recoverTimerRef.current);
-      if (walkStopTimerRef.current) window.clearTimeout(walkStopTimerRef.current);
-      if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
-    };
-  }, []);
+  useEffect(() => () => window.clearTimeout(gestureTimer.current), []);
 
-  const handlePet = useCallback(() => {
-    if (walkStopTimerRef.current) window.clearTimeout(walkStopTimerRef.current);
+  const handlePet = () => {
+    pauseWalk();
+    const next = GESTURE_ORDER[petIndex.current++ % GESTURE_ORDER.length];
+    const labels = GESTURE_LABELS[next];
+    showGesture(next, 2200, labels[Math.floor(Math.random() * labels.length)]);
+    setPetCount((count) => count + 1);
+    playSoftChirp(next);
+  };
 
-    const nextGesture =
-      GESTURE_ORDER[gestureIdxRef.current % GESTURE_ORDER.length];
-    gestureIdxRef.current += 1;
-
-    setGesture(nextGesture);
-    setPetCount((c) => c + 1);
-    setHeartBurstKey((k) => k + 1);
-    playSoftChirp(nextGesture);
-
-    const pool = GESTURE_LABELS[nextGesture];
-    setBubbleText(pool[Math.floor(Math.random() * pool.length)]);
-
-    if (recoverTimerRef.current) window.clearTimeout(recoverTimerRef.current);
-    recoverTimerRef.current = window.setTimeout(() => {
-      setGesture('idle');
-    }, 2600);
-
-    if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
-    bubbleTimerRef.current = window.setTimeout(() => {
-      setBubbleText(null);
-    }, 2200);
-  }, []);
-
-  const isHappyEyes = gesture === 'purr' || gesture === 'belly';
   const isBelly = gesture === 'belly';
+  const isNapping = gesture === 'nap';
   const isWaving = gesture === 'wave';
   const isPurring = gesture === 'purr';
   const isChirp = gesture === 'chirp';
   const isWalking = gesture === 'walking';
+  const isPetting = isBelly || isWaving || isPurring || isChirp;
 
   return (
     <div
-      aria-hidden="false"
       className="fixed inset-0 pointer-events-none z-30 overflow-hidden select-none"
     >
       <div
-        className="absolute top-0 left-0 will-change-transform transition-transform duration-[1500ms] ease-in-out motion-reduce:transition-none"
+        ref={positioner}
+        className={`absolute top-0 left-0 ${isWalking ? 'transition-transform duration-[1750ms] ease-in-out motion-reduce:transition-none' : ''}`}
         style={{
           transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
         }}
       >
         {/* Speech / reaction bubble */}
         {(bubbleText ||
-          (isHovered && (gesture === 'idle' || gesture === 'walking'))) && (
-          <div className="mb-1 flex items-center justify-center pointer-events-none">
+          ((isHovered || isKeyboardFocused) && gesture === 'idle')) && (
+          <div className="pointer-events-none absolute bottom-full left-1/2 mb-1 flex -translate-x-1/2 justify-center" aria-hidden="true">
             <div className="font-mono text-[11px] text-[#F4F4F6] bg-[#2A2A2F] border border-[#3A3A42] px-2.5 py-0.5 rounded-md shadow-lg whitespace-nowrap flex items-center gap-1.5">
               <span>{bubbleText || 'pet me!'}</span>
-              {petCount > 0 && bubbleText && (
+              {isPetting && (
                 <span className="text-[10px] text-[var(--accent)] tabular-nums">
                   ×{petCount}
                 </span>
@@ -238,19 +250,27 @@ export const FriendlyCat: React.FC = () => {
         <button
           type="button"
           onClick={handlePet}
-          onMouseEnter={() => {
+          onPointerEnter={(event) => {
+            if (event.pointerType !== 'mouse') return;
             setIsHovered(true);
-            if (gesture === 'walking') setGesture('idle');
+            pauseWalk();
           }}
-          onMouseLeave={() => setIsHovered(false)}
-          aria-label="Friendly cat that wanders gently and performs cute gestures when petted"
+          onPointerLeave={() => setIsHovered(false)}
+          onFocus={(event) => {
+            if (!event.currentTarget.matches(':focus-visible')) return;
+            setIsKeyboardFocused(true);
+            pauseWalk();
+          }}
+          onBlur={() => setIsKeyboardFocused(false)}
+          aria-label="Pet the friendly cat"
+          data-gesture={gesture}
           className="pointer-events-auto group relative flex items-center justify-center w-[78px] h-[60px] rounded-xl cursor-pointer transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           {/* Subtle cozy glow behind kitty on hover or pet */}
           <span
             aria-hidden="true"
             className={`absolute inset-1 rounded-full blur-md transition-opacity duration-300 pointer-events-none ${
-              (gesture !== 'idle' && gesture !== 'walking') || isHovered
+              isPetting || isHovered || isKeyboardFocused
                 ? 'opacity-45'
                 : 'opacity-10'
             }`}
@@ -258,16 +278,16 @@ export const FriendlyCat: React.FC = () => {
           />
 
           {/* Floating Hearts / Notes burst when petted */}
-          {gesture !== 'idle' && gesture !== 'walking' && (
+          {isPetting && (
             <div
-              key={heartBurstKey}
+              key={petCount}
               aria-hidden="true"
               className="absolute -top-2 inset-x-0 flex justify-center gap-2 pointer-events-none"
             >
-              <span className="text-[11px] text-[#FB7185] animate-[catHeartFloat_1.1s_ease-out_forwards]">
+              <span className="text-[11px] text-[#FB7185] animate-[catHeartFloat_1.1s_ease-out_forwards] motion-reduce:animate-none">
                 {isChirp ? '♪' : isWaving ? '✦' : '♥'}
               </span>
-              <span className="text-[9px] text-[var(--accent)] animate-[catHeartFloat_1.25s_ease-out_0.15s_forwards] opacity-0">
+              <span className="text-[9px] text-[var(--accent)] animate-[catHeartFloat_1.25s_ease-out_0.15s_forwards] opacity-0 motion-reduce:animate-none">
                 {isChirp ? '♫' : '♥'}
               </span>
             </div>
@@ -275,36 +295,29 @@ export const FriendlyCat: React.FC = () => {
 
           <svg
             viewBox="0 0 78 60"
-            className={`relative w-[78px] h-[60px] overflow-visible ${
-              isPurring
-                ? 'animate-[catPurr_0.2s_ease-in-out_infinite] motion-reduce:animate-none'
-                : isWalking
-                  ? 'animate-[catPounce_0.55s_ease-in-out_infinite] motion-reduce:animate-none'
-                  : ''
-            }`}
-            style={{
-              transform: facingLeft && !isBelly ? 'scaleX(-1)' : undefined,
-            }}
+            aria-hidden="true"
+            className={`relative h-[60px] w-[78px] overflow-visible origin-[39px_51px] motion-reduce:animate-none ${POSE_ANIMATIONS[gesture] ?? ''}`}
+            style={{ scale: facingLeft && !isBelly && !isNapping ? '-1 1' : undefined }}
           >
             {/* Soft ground shadow */}
             <ellipse
               cx="39"
               cy="53"
-              rx={isBelly ? '21' : '16'}
+              rx={isBelly || isNapping ? '21' : '16'}
               ry="3"
               fill="rgba(0, 0, 0, 0.38)"
             />
 
-            {isBelly ? (
+            {isBelly || isNapping ? (
               /* CUTE BELLY ROLL POSE */
-              <g className="origin-[39px_42px] animate-[catBellyWiggle_0.85s_ease-in-out_infinite] motion-reduce:animate-none">
+              <g className={`origin-[39px_51px] motion-reduce:animate-none ${isNapping ? 'animate-[catSleepBreath_1.7s_ease-in-out_infinite]' : 'animate-[catBellyWiggle_0.85s_ease-in-out_infinite]'}`}>
                 <path
                   d="M 18 45 C 10 42, 9 30, 14 26"
                   fill="none"
                   stroke="#F5D0A9"
                   strokeWidth="3.2"
                   strokeLinecap="round"
-                  className="origin-[18px_45px] animate-[catTailSwish_0.75s_ease-in-out_infinite] motion-reduce:animate-none"
+                  className={isBelly ? 'origin-[18px_45px] animate-[catTailSwish_0.75s_ease-in-out_infinite] motion-reduce:animate-none' : undefined}
                 />
                 <ellipse
                   cx="39"
@@ -392,7 +405,7 @@ export const FriendlyCat: React.FC = () => {
                   strokeWidth="3.2"
                   strokeLinecap="round"
                   className={`origin-[22px_46px] motion-reduce:animate-none ${
-                    isHovered || (gesture !== 'idle' && gesture !== 'walking')
+                    isHovered || isPetting
                       ? 'animate-[catTailSwish_0.7s_ease-in-out_infinite]'
                       : 'animate-[catTailSwish_2s_ease-in-out_infinite]'
                   }`}
@@ -479,7 +492,7 @@ export const FriendlyCat: React.FC = () => {
                     opacity="0.7"
                   />
 
-                  {isHappyEyes || isBlinking ? (
+                  {isPurring || isBlinking ? (
                     <>
                       <path
                         d="M 32 24.5 Q 34 22.2 36 24.5"
@@ -511,7 +524,7 @@ export const FriendlyCat: React.FC = () => {
                     r="1.6"
                     fill="#FB7185"
                     opacity={
-                      (gesture !== 'idle' && gesture !== 'walking') || isHovered
+                      isPetting || isHovered
                         ? '0.75'
                         : '0.42'
                     }
@@ -522,7 +535,7 @@ export const FriendlyCat: React.FC = () => {
                     r="1.6"
                     fill="#FB7185"
                     opacity={
-                      (gesture !== 'idle' && gesture !== 'walking') || isHovered
+                      isPetting || isHovered
                         ? '0.75'
                         : '0.42'
                     }

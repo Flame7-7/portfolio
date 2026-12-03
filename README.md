@@ -4,7 +4,7 @@ Install the locked dependencies with `bun install --frozen-lockfile`. Run `npm r
 
 ## GitHub activity
 
-The heatmap uses the public contribution calendar for the GitHub profile in `src/data/portfolioData.ts`. Run `npm run refresh:github` with Node.js 24 or newer to update `public/github-contributions.json`. The script checks that GitHub returned every expected date and keeps the previous snapshot if the refresh fails. Build and publish the site again to show the new data.
+The heatmap shows the current snapshot year from the public contribution calendar for the GitHub profile in `src/data/portfolioData.ts`. Run `npm run refresh:github` with Node.js 24 or newer to update `public/github-contributions.json`. The script checks that GitHub returned every expected date and keeps the previous snapshot if the refresh fails. Build and publish the site again to show the new data.
 
 ## Call requests
 

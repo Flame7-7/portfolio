@@ -12,12 +12,12 @@ export const PROFILE_INFO = {
   location: 'Bhopal, IN',
   coordinates: '23.2599° N, 77.4126° E',
   availability: 'Open to internships and collaborations',
-  resumeUrl: '/assets/aistudio/Resume_bf013380.pdf',
+
   socials: {
     github: 'https://github.com/Flame7-7',
     linkedin: 'https://www.linkedin.com/in/ayush-kashyap-b539791a9/',
     twitter: 'https://x.com/Maomao7_7',
-    leetcode: 'https://leetcode.com/u/Flame77',
+
   },
 };
 
@@ -57,7 +57,7 @@ export const PROJECTS: ProjectItem[] = [
     id: 'meowcall',
     title: 'MeowCall',
     category: 'Distributed Bots',
-    year: '2024 – Present',
+    year: '2024 – 2026',
     summary:
       'Auto-sharded cross-server Discord call bot linking real-time voice and text relays across 11,000+ servers and 20,000+ daily active users.',
     stack: ['Python', 'discord.py', 'PostgreSQL', 'Webhooks'],
@@ -242,7 +242,7 @@ export const TECH_STACK: TechStackItem[] = [
 export const ESSAYS: EssayItem[] = [
   {
     id: 'meowcall-sharded-relay',
-    title: 'Scaling Cross-Server Discord Calls Across 11,000+ Guilds',
+    title: 'Scaling Cross-Server Discord Calls Across 16,000+ Guilds',
     date: 'Nov 2026',
     readTime: '5 min read',
     topic: 'Distributed Systems',

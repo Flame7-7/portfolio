@@ -86,7 +86,6 @@ function getLevelStyle(level: ContributionLevel): React.CSSProperties {
 
 export const ContributionHeatmap: React.FC = () => {
   const [snapshot, setSnapshot] = useState<ContributionSnapshot | null | undefined>();
-  const [requestedYear, setRequestedYear] = useState<number | null>(null);
   const [inspectedDay, setInspectedDay] = useState<DayCell | null>(null);
 
   useEffect(() => {
@@ -107,15 +106,9 @@ export const ContributionHeatmap: React.FC = () => {
     return () => controller.abort();
   }, []);
 
-  const years = snapshot ? Object.keys(snapshot.years).map(Number).sort((a, b) => b - a) : [];
-  const selectedYear = requestedYear ?? years[0];
-  const days = snapshot?.years[selectedYear];
-  const grid = useMemo(() => days ? buildGrid(selectedYear, days) : null, [selectedYear, days]);
-
-  const handleYearChange = (year: number) => {
-    setRequestedYear(year);
-    setInspectedDay(null);
-  };
+  const year = Number(snapshot?.asOf.slice(0, 4));
+  const days = snapshot?.years[year];
+  const grid = useMemo(() => days ? buildGrid(year, days) : null, [year, days]);
 
   return (
     <section
@@ -140,32 +133,8 @@ export const ContributionHeatmap: React.FC = () => {
           </a>
         </div>
 
-        {years.length > 0 && (
-          <div
-            role="tablist"
-            aria-label="Select contribution year"
-            className="flex items-center gap-1 p-0.5 rounded-md bg-[#2A2A2F] border border-[#3A3A42]"
-          >
-            {years.map((yr) => {
-              const isActive = selectedYear === yr;
-              return (
-                <button
-                  key={yr}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleYearChange(yr)}
-                  className={`px-2 py-0.5 rounded font-mono text-[11.5px] transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
-                    isActive
-                      ? 'bg-[#3A3A42] text-[#F4F4F6]'
-                      : 'text-[#8C8C96] hover:text-[#F4F4F6]'
-                  }`}
-                >
-                  {yr}
-                </button>
-              );
-            })}
-          </div>
+        {grid && (
+          <span className="font-mono text-[11.5px] tabular-nums text-[#B4B4BE]">{year}</span>
         )}
       </div>
 
@@ -201,7 +170,7 @@ export const ContributionHeatmap: React.FC = () => {
                 <div
                   className="flex gap-[2px]"
                   role="grid"
-                  aria-label={`${selectedYear} contribution heatmap`}
+                  aria-label={`${year} contribution heatmap`}
                   onMouseLeave={() => setInspectedDay(null)}
                 >
                   {grid.weeks.map((week, wIdx) => (
@@ -247,7 +216,7 @@ export const ContributionHeatmap: React.FC = () => {
               ) : (
               <span>
                 <span className="text-[#F4F4F6] font-medium">{grid.total}</span>{' '}
-                contributions in {selectedYear} · {grid.longestStreak}d longest streak
+                contributions in {year} · {grid.longestStreak}d longest streak
               </span>
             )}
           </div>

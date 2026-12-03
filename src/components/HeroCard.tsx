@@ -72,7 +72,7 @@ export const HeroCard: React.FC<HeroCardProps> = ({
       </h1>
 
       <p className="mt-4 text-[15px] leading-[1.7] text-[#B4B4BE] max-w-[58ch]">
-        I&apos;m Ayush Kashyap, a third-year Computer Science student at VIT Bhopal. I enjoy building software, experimenting with new technologies, and turning unconventional ideas into real projects. I&apos;m particularly interested in backend systems, developer tooling, and open-source software.
+      Hey, I’m Ayush. I build software end to end, from the interface you use to the systems behind it. I have a soft spot for tools that make a developer’s day a little easier.
       </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-5 text-[13.5px]">
@@ -100,16 +100,6 @@ export const HeroCard: React.FC<HeroCardProps> = ({
           className="inline-flex items-center gap-1 text-[#B4B4BE] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded"
         >
           <span>GitHub</span>
-          <ArrowUpRight className="w-3.5 h-3.5 text-[#8C8C96]" />
-        </a>
-
-        <a
-          href={PROFILE_INFO.resumeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[#B4B4BE] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded"
-        >
-          <span>Resume</span>
           <ArrowUpRight className="w-3.5 h-3.5 text-[#8C8C96]" />
         </a>
 

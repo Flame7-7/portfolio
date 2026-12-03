@@ -9,10 +9,8 @@ interface FooterCtaCardProps {
 
 const SOCIAL_LINKS = [
   { label: 'GitHub', href: PROFILE_INFO.socials.github },
-  { label: 'Resume', href: PROFILE_INFO.resumeUrl },
   { label: 'LinkedIn', href: PROFILE_INFO.socials.linkedin },
   { label: 'X', href: PROFILE_INFO.socials.twitter },
-  { label: 'LeetCode', href: PROFILE_INFO.socials.leetcode },
 ];
 
 export const FooterCtaCard: React.FC<FooterCtaCardProps> = ({

@@ -48,7 +48,7 @@ async function fetchYear(login, year, asOf) {
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw new Error('GitHub returned HTTP ' + response.status + ' for ' + year);
-  return [year, readDays(await response.text(), from, to)];
+  return readDays(await response.text(), from, to);
 }
 
 const profile = new URL(PROFILE_INFO.socials.github);
@@ -59,9 +59,8 @@ if (profile.origin !== 'https://github.com' || !/^[a-z\d][a-z\d-]{0,38}$/i.test(
 
 const asOf = new Date().toISOString().slice(0, 10);
 const currentYear = Number(asOf.slice(0, 4));
-const years = Object.fromEntries(await Promise.all(
-  [currentYear, currentYear - 1, currentYear - 2].map((year) => fetchYear(login, year, asOf)),
-));
+const days = await fetchYear(login, currentYear, asOf);
+const years = { [currentYear]: days };
 
 const destination = new URL('../public/github-contributions.json', import.meta.url);
 const temporary = new URL('../public/.github-contributions-' + process.pid + '.tmp', import.meta.url);
@@ -72,7 +71,5 @@ try {
   await rm(temporary, { force: true });
 }
 
-for (const [year, days] of Object.entries(years)) {
-  const total = days.reduce((sum, day) => sum + day.count, 0);
-  console.log(year + ': ' + total + ' contributions across ' + days.length + ' days');
-}
+const total = days.reduce((sum, day) => sum + day.count, 0);
+console.log(currentYear + ': ' + total + ' contributions across ' + days.length + ' days');
