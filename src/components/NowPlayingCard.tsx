@@ -44,7 +44,7 @@ export const NowPlayingCard: React.FC = () => {
           type="button"
           onClick={handleTogglePlay}
           aria-label={isPlaying ? 'Pause ambient synth loop' : 'Play ambient synth loop'}
-          className="w-9 h-9 rounded-lg bg-[#F4F4F6] hover:bg-white text-[#1A1A1E] flex items-center justify-center shrink-0 transition-transform duration-150 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          className="size-11 rounded-lg bg-[#F4F4F6] hover:bg-white text-[#1A1A1E] flex items-center justify-center shrink-0 transition-transform duration-150 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           {isPlaying ? (
             <Pause className="w-3.5 h-3.5 fill-current" />
@@ -54,10 +54,10 @@ export const NowPlayingCard: React.FC = () => {
         </button>
 
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-[13.5px] font-medium text-[#F4F4F6] truncate">
-            <span className="truncate">Across the Spider-Verse OST</span>
-            <span aria-hidden="true" className="text-[#8C8C96] shrink-0">·</span>
-            <span className="text-[#B4B4BE] font-normal truncate">Daniel Pemberton</span>
+          <div className="sm:flex items-center gap-2 text-[13.5px] font-medium text-[#F4F4F6]">
+            <span className="block">Across the Spider-Verse OST</span>
+            <span aria-hidden="true" className="hidden sm:inline text-[#8C8C96] shrink-0">·</span>
+            <span className="text-[#B4B4BE] font-normal text-xs sm:text-[13.5px]">Daniel Pemberton</span>
           </div>
           <div className="flex items-center gap-2 font-mono text-[11px] text-[#8C8C96] mt-0.5">
             <Volume2 className="w-3 h-3 text-[var(--accent)] shrink-0" />
@@ -68,7 +68,7 @@ export const NowPlayingCard: React.FC = () => {
 
       <div className="flex items-center gap-3 shrink-0">
         <div
-          className={`flex items-end gap-[2.5px] h-3.5 ${
+          className={`hidden min-[380px]:flex items-end gap-[2.5px] h-3.5 ${
             isPlaying ? 'eq-playing' : ''
           }`}
           aria-hidden="true"

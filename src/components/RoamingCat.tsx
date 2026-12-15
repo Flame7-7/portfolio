@@ -29,7 +29,7 @@ function clampPos(x: number, y: number): Position {
     window.innerHeight - CAT_BOX_H - EDGE_PADDING
   );
   return {
-    x: Math.round(Math.min(Math.max(EDGE_PADDING, x), maxX)),
+    x: Math.round(Math.min(Math.max(maxX - Math.max(0, (window.innerWidth - 1210) / 2), x), maxX)),
     y: Math.round(Math.min(Math.max(HEADER_SAFE_TOP, y), maxY)),
   };
 }
@@ -42,7 +42,7 @@ function getRandomViewportPosition(): Position {
     window.innerHeight - CAT_BOX_H - EDGE_PADDING
   );
   return {
-    x: Math.round(EDGE_PADDING + Math.random() * (maxX - EDGE_PADDING)),
+    x: Math.round(maxX - Math.random() * Math.max(0, (window.innerWidth - 1210) / 2)),
     y: Math.round(HEADER_SAFE_TOP + Math.random() * (maxY - HEADER_SAFE_TOP)),
   };
 }
@@ -237,7 +237,7 @@ export const RoamingCat: React.FC<RoamingCatProps> = ({ spawnSignal = 0 }) => {
   return (
     <div
       aria-hidden="false"
-      className="fixed inset-0 pointer-events-none z-30 overflow-hidden"
+      className="fixed inset-0 pointer-events-none z-30 overflow-hidden max-[1200px]:opacity-25"
     >
       <div
         className="absolute top-0 left-0 will-change-transform transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"

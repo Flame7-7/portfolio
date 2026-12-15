@@ -304,7 +304,7 @@ export const MeteorBackground: React.FC = () => {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 z-0 pointer-events-none select-none"
+      className="fixed inset-0 z-0 opacity-50 pointer-events-none select-none"
     />
   );
 };

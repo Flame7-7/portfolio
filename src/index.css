@@ -3,7 +3,7 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --bg-canvas: #222226;
+    --bg-canvas: #141519;
     --bg-surface: #2A2A2F;
     --bg-surface-hover: #323238;
     --border-subtle: #3A3A42;
@@ -11,13 +11,13 @@
     --text-primary: #F4F4F6;
     --text-secondary: #B4B4BE;
     --text-muted: #8C8C96;
-    --accent: #10B981;
-    --accent-rgb: 16, 185, 129;
+    --accent: #63e6b5;
+    --accent-rgb: 99, 230, 181;
   }
 
   [data-accent="emerald"] {
-    --accent: #10B981;
-    --accent-rgb: 16, 185, 129;
+    --accent: #63e6b5;
+    --accent-rgb: 99, 230, 181;
   }
 
   [data-accent="cobalt"] {
@@ -247,4 +247,17 @@
   .eq-playing .eq-bar-4 {
     animation: none;
   }
+}
+
+main section h2 {
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  font-weight: 550;
+  letter-spacing: -.035em;
+}
+main section[aria-label="Audio Loop"] {
+  background: #1c1d22;
+  border-color: #313237;
+}
+main .text-\[\#8C8C96\] {
+  color: #a5a5b1;
 }

@@ -1,3 +1,4 @@
+import { DeskArt } from './DeskArt';
 import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Calendar, Check, Copy } from 'lucide-react';
 import { PROFILE_INFO } from '../data/portfolioData';
@@ -45,10 +46,10 @@ export const HeroCard: React.FC<HeroCardProps> = ({
   return (
     <section
       aria-label="Introduction"
-      className="animate-fade-up pt-4"
+      className="animate-fade-up grid md:grid-cols-[1.4fr_1fr] items-center gap-5"
       style={{ animationDelay: '30ms' }}
     >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[12px] text-[#8C8C96] mb-5">
+      <div><div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[12px] text-[#8C8C96] mb-5">
         <span>{PROFILE_INFO.location}</span>
         <span aria-hidden="true">·</span>
         <span className="tabular-nums">IST {istTime}</span>
@@ -62,32 +63,26 @@ export const HeroCard: React.FC<HeroCardProps> = ({
         </span>
       </div>
 
-      <h1 className="text-[28px] sm:text-[34px] leading-[1.18] font-medium tracking-[-0.025em] text-[#F4F4F6] [text-wrap:balance]">
-        Software developer exploring{' '}
-        <span className="text-[var(--accent)]">backend engineering</span>, AI-powered tools, and{' '}
-        <span className="underline decoration-[var(--accent)]/60 decoration-2 underline-offset-4">
-          creative web experiences
-        </span>
-        .
+      <h1 className="text-[clamp(2.55rem,6.2vw,4.3rem)] leading-[1.08] font-semibold tracking-[-0.065em]">
+        Hey, I’m <span className="text-[var(--accent)]">Ayush.</span>
       </h1>
-
-      <p className="mt-4 text-[15px] leading-[1.7] text-[#B4B4BE] max-w-[58ch]">
-      Hey, I’m Ayush. I build software end to end, from the interface you use to the systems behind it. I have a soft spot for tools that make a developer’s day a little easier.
+      <p className="mt-5 text-base sm:text-lg leading-relaxed text-[#C2C2CC] max-w-[49ch]">
+        I’m a software developer building backend systems, AI tools, and interactive web experiences. I have a soft spot for tools that make a developer’s day easier.
       </p>
 
-      <div className="mt-6 flex flex-wrap items-center gap-5 text-[13.5px]">
+      <div className="mt-7 grid grid-cols-2 justify-items-start gap-3 max-sm:[&>*]:justify-center max-sm:[&>*]:w-full sm:flex sm:flex-wrap items-center sm:gap-4 text-[13.5px]">
         <button
           type="button"
           onClick={onContactClick}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#F4F4F6] hover:bg-white text-[#1A1A1E] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-[var(--accent)] hover:bg-white text-[#1A1A1E] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          Get in touch
+          Get in touch <ArrowUpRight size={16} />
         </button>
 
         <button
           type="button"
           onClick={onBookCall}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#2A2A2F] hover:bg-[#323238] border border-[#3A3A42] hover:border-[#4C4C56] text-[#F4F4F6] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-lg bg-[#2A2A2F] hover:bg-[#323238] border border-[#3A3A42] hover:border-[#4C4C56] text-[#F4F4F6] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <Calendar className="w-3.5 h-3.5 text-[var(--accent)]" />
           <span>Book a call</span>
@@ -120,6 +115,10 @@ export const HeroCard: React.FC<HeroCardProps> = ({
             </>
           )}
         </button>
+      </div>
+      </div>
+      <div className="w-full max-md:max-w-[245px] max-md:mx-auto">
+        <DeskArt />
       </div>
     </section>
   );
