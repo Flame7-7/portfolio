@@ -63,13 +63,8 @@ function getPatrolPosition(index: number): Position {
   const viewportWidth = window.innerWidth;
   const bottom = window.innerHeight - CAT_H - EDGE_PAD;
   const left = EDGE_PAD;
-  const center = (viewportWidth - CAT_W) / 2;
-  const right = viewportWidth - CAT_W - EDGE_PAD;
-  const perch = bottom * 0.55;
-  const route = viewportWidth >= 900
-    ? [[center, bottom], [right, bottom], [right, perch], [right, bottom],
-       [center, bottom], [left, bottom], [left, perch], [left, bottom]]
-    : [[center, bottom], [right, bottom], [center, bottom], [left, bottom]];
+  const margin = Math.max(left, (viewportWidth - 1040) / 2 - CAT_W);
+  const route = [[left, bottom], [margin, bottom * 0.72], [left, bottom * 0.52], [left, bottom * 0.8]];
   const [x, y] = route[index % route.length];
   return clampFriendlyPos(x, y);
 }
@@ -223,7 +218,7 @@ export const FriendlyCat: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 pointer-events-none z-30 overflow-hidden select-none"
+      className="fixed inset-0 pointer-events-none z-30 overflow-hidden max-[1200px]:opacity-25 max-[1200px]:hover:opacity-100 select-none"
     >
       <div
         ref={positioner}

@@ -1,7 +1,14 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Cat, AudioLines, HeartPulse, Cpu } from 'lucide-react';
 import { PROJECTS } from '../data/portfolioData';
 import { ProjectItem } from '../types/portfolio';
+
+const artwork = {
+  meowcall: { Icon: Cat, color: '#b2a1ff' },
+  logsage: { Icon: AudioLines, color: '#7fd6fa' },
+  medchain: { Icon: HeartPulse, color: '#ff9e9e' },
+  'webemu-8086': { Icon: Cpu, color: '#ffc17b' },
+};
 
 interface ProjectsGridProps {
   onSelectProject: (project: ProjectItem) => void;
@@ -24,47 +31,45 @@ export const ProjectsGrid: React.FC<ProjectsGridProps> = ({ onSelectProject }) =
         </span>
       </div>
 
-      <div className="mt-3 space-y-2.5">
-        {PROJECTS.map((project, idx) => {
+      <div className="mt-5 grid gap-5 md:grid-cols-2">
+        {PROJECTS.map((project) => {
+          const { Icon, color } = artwork[project.id as keyof typeof artwork] ?? artwork["webemu-8086"];
           const leadMetric = project.metrics[0];
           return (
             <button
               key={project.id}
               type="button"
               onClick={() => onSelectProject(project)}
-              className="w-full p-4 rounded-xl bg-[#2A2A2F]/75 hover:bg-[#2E2E35] border border-[#3A3A42] hover:border-[rgba(var(--accent-rgb),0.45)] text-left group cursor-pointer transition-all duration-200 relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="w-full flex flex-col p-5 sm:p-6 rounded-2xl bg-[#1D1E23] hover:bg-[#222329] border border-[#3A3A42] hover:border-[rgba(var(--accent-rgb),0.45)] text-left group cursor-pointer transition-all duration-200 relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
-              {/* Subtle left accent bar on hover */}
-              <span
-                aria-hidden="true"
-                className="absolute left-0 top-3 bottom-3 w-[2.5px] rounded-r bg-[var(--accent)] opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-              />
-
-              <div className="flex items-baseline justify-between gap-4">
-                <div className="flex items-baseline gap-2.5 min-w-0">
-                  <span className="font-mono text-[11px] text-[#8C8C96] group-hover:text-[var(--accent)] transition-colors tabular-nums">
-                    0{idx + 1}
+              <span className="flex items-center justify-between w-full mb-5">
+                <span className="flex items-center gap-3">
+                  <span className="grid place-items-center size-11 rounded-xl" style={{ color, backgroundColor: color + '1c' }}>
+                    <Icon size={25} strokeWidth={1.7} />
                   </span>
-                  <h3 className="text-[15px] font-medium text-[#F4F4F6] group-hover:text-white transition-colors">
-                    {project.title}
-                  </h3>
-                  <span className="font-mono text-[11.5px] text-[#8C8C96] truncate">
-                    {project.stack.slice(0, 3).join(' · ')}
+                  <span>
+                    <span className="block text-lg font-semibold tracking-tight">{project.title}</span>
+                    <span className="block font-mono text-xs text-[#aaaab6]">{project.year}</span>
                   </span>
-                </div>
-
-                <span className="inline-flex items-center gap-1 font-mono text-[12px] text-[#8C8C96] group-hover:text-[#F4F4F6] shrink-0 transition-colors tabular-nums">
-                  <span>{project.year}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]" />
                 </span>
-              </div>
-
-              <p className="mt-1.5 text-[14px] leading-[1.6] text-[#B4B4BE]">
+                <ArrowUpRight className="size-5 text-[#aaaab6] group-hover:text-[var(--accent)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              </span>
+              <span aria-hidden="true" className="flex items-center gap-1 w-full h-10 mb-4" style={{ color }}>
+                {Array.from({ length: 58 }, (_, i) => {
+                  const wave = Math.sin(i * 0.32) * Math.cos(i * 0.11);
+                  const height = Icon === Cat ? Math.abs(wave)
+                    : Icon === AudioLines ? ((i * 37) % 53) / 53 * Math.abs(Math.sin(i / 7))
+                    : Icon === HeartPulse ? [0.2, 0.55, 1, 0.4, 0.15][i % 15] ?? 0
+                    : Math.floor(i / 5) % 2 ? 0.65 : 0.2;
+                  return <span key={i} className="flex-1 bg-current rounded-sm" style={{ height: 3 + 35 * height, opacity: 0.28 + height * 0.72 }} />;
+                })}
+              </span>
+              <p className="flex-1 text-[15px] leading-[1.6] text-[#B4B4BE]">
                 {project.summary}
               </p>
 
-              {leadMetric && (
-                <div className="mt-2.5 pt-2.5 border-t border-[#3A3A42]/60 flex items-center justify-between gap-3 font-mono text-[11.5px]">
+              <span className="mt-4 font-mono text-xs leading-5 text-[#aaaab6]">{project.stack.slice(0, 3).join(" · ")}</span> {leadMetric && (
+                <div className="w-full mt-4 pt-4 flex-wrap border-t border-[#3A3A42]/60 flex items-center justify-between gap-3 font-mono text-[11.5px]">
                   <span className="text-[#8C8C96]">{project.category}</span>
                   <span className="text-[#D4D4DC]">
                     <span className="text-[var(--accent)] font-medium tabular-nums">

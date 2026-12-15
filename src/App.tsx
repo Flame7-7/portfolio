@@ -180,7 +180,7 @@ export default function App() {
   return (
     <div
       id="top"
-      className="relative min-h-screen bg-[#222226] text-[#F4F4F6] selection:bg-[var(--accent)] selection:text-[#18181B]"
+      className="relative min-h-screen bg-[var(--bg-canvas)] text-[#F4F4F6] selection:bg-[var(--accent)] selection:text-[#18181B]"
     >
       <ReadingProgressBar activeEssayId={selectedEssay?.id ?? null} />
       <CursorSpotlight />
@@ -193,15 +193,17 @@ export default function App() {
           onOpenCommandPalette={() => setIsPaletteOpen(true)}
         />
 
-        {/* Minimalist Narrow Editorial Column (max-width: 660px) */}
-        <main className="max-w-[660px] mx-auto px-6 pt-10 sm:pt-14 pb-20 space-y-14">
-          <HeroCard
+
+        <main className="max-w-[1040px] mx-auto px-5 sm:px-8 pt-10 sm:pt-16 pb-20 space-y-14 sm:space-y-18">
+          <div className="space-y-8 sm:space-y-10">
+            <HeroCard
             onCopyEmail={handleCopyEmail}
             onContactClick={() => scrollToSection('contact')}
             onBookCall={handleBookCall}
           />
 
-        <NowPlayingCard />
+            <NowPlayingCard />
+          </div>
 
         <ProjectsGrid onSelectProject={setSelectedProject} />
 

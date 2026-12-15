@@ -1,5 +1,5 @@
 import React from 'react';
-import { Command } from 'lucide-react';
+import { Command, Menu, Search, X } from 'lucide-react';
 
 interface NavbarProps {
   activeSection: string;
@@ -19,21 +19,47 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
   onOpenCommandPalette,
 }) => {
+  const [open, setOpen] = React.useState(false);
+  const toggle = React.useRef<HTMLButtonElement>(null);
+  const header = React.useRef<HTMLElement>(null);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: Event) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#222226]/90 backdrop-blur-md border-b border-[#3A3A42]">
-      <div className="max-w-[660px] mx-auto px-6 h-14 flex items-center justify-between gap-8">
+    <header ref={header} className="sticky top-0 z-40 w-full bg-[#141519]/90 backdrop-blur-md border-b border-white/10">
+      <div className="max-w-[1040px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-2 md:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#top"
           onClick={(e) => {
             e.preventDefault();
+            setOpen(false);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className="inline-flex items-center gap-2.5 text-[14px] font-medium tracking-tight text-[#F4F4F6] hover:opacity-85 transition-opacity whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded"
         >
           <svg
-            width="20"
-            height="20"
+            width="28"
+            height="28"
             viewBox="0 0 24 24"
             fill="none"
             aria-hidden="true"
@@ -61,10 +87,21 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span>Ayush Kashyap</span>
         </a>
 
-        {/* Zone 2: Minimal Single-Line Navigation Links */}
+        <button
+          ref={toggle}
+          type="button"
+          aria-label={open ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={open}
+          aria-controls="primary-nav"
+          onClick={() => setOpen(!open)}
+          className="order-last md:hidden grid place-items-center size-11 rounded-lg hover:bg-white/5"
+        >
+          {open ? <X size={20} /> : <Menu size={20} />}
+        </button>
         <nav
+          id="primary-nav"
           aria-label="Primary Navigation"
-          className="hidden sm:flex items-center gap-6 text-[13px]"
+          className={`${open ? 'flex' : 'hidden'} absolute top-full inset-x-0 flex-col bg-[#141519] px-5 py-3 border-b border-white/10 shadow-xl md:static md:flex md:flex-row md:bg-transparent md:p-0 md:border-0 md:shadow-none md:gap-8 text-sm`}
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
@@ -72,8 +109,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={link.id}
                 type="button"
-                onClick={() => onNavigate(link.id)}
-                className={`relative py-1 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded ${
+                aria-current={isActive ? 'location' : undefined}
+                onClick={() => {
+                  if (open) toggle.current?.focus();
+                  setOpen(false);
+                  onNavigate(link.id);
+                }}
+                className={`relative py-3 text-left transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded ${
                   isActive
                     ? 'text-[#F4F4F6]'
                     : 'text-[#A0A0AB] hover:text-[#F4F4F6]'
@@ -94,11 +136,15 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Zone 3: Single Primary Action */}
         <button
           type="button"
-          onClick={onOpenCommandPalette}
-          aria-label="Open command menu (Cmd+K)"
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#2A2A2F] hover:bg-[#323238] border border-[#3A3A42] hover:border-[#4C4C56] text-[12px] text-[#B4B4BE] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          onClick={() => {
+            setOpen(false);
+            onOpenCommandPalette();
+          }}
+          aria-label="Open command menu"
+          className="ml-auto md:ml-0 inline-flex items-center justify-center size-11 md:size-auto md:px-3 md:py-2 rounded-lg md:bg-white/5 hover:bg-[#323238] md:border md:border-white/15 hover:border-[#4C4C56] text-[12px] text-[#B4B4BE] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          <span className="font-mono text-[11px] inline-flex items-center gap-0.5 text-[#F4F4F6]">
+          <Search className="md:hidden" size={18} />
+          <span className="font-mono text-xs hidden md:inline-flex items-center gap-0.5 text-[#F4F4F6]">
             <Command className="w-3 h-3 text-[#8C8C96]" />K
           </span>
         </button>
